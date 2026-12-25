@@ -1,0 +1,26 @@
+name: build
+on: push
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: raysan5/raylib
+          ref: '5.5'
+          path: raylib
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          install: mingw-w64-x86_64-gcc mingw-w64-x86_64-nsis make
+      - run: make -C raylib/src PLATFORM=PLATFORM_DESKTOP CC=gcc
+      - run: gcc main.c -o crown.exe -Iraylib/src raylib/src/libraylib.a -static -lopengl32 -lgdi32 -lwinmm
+      - run: makensis crown.nsi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: crown
+          path: CrownSetup.exe
